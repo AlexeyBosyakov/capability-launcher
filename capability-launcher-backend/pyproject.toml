@@ -1,0 +1,17 @@
+[project]
+name = "capabilitylauncher"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.2",
+    "jsonschema>=4.26.0",
+    "pyyaml>=6.0.4",
+    "structlog>=26.1.0",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
