@@ -1,0 +1,15 @@
+name: CSV Statistics
+description: Upload a CSV and get descriptive statistics per column.
+entrypoint: main.py
+inputs:
+  type: object
+  required: [file]
+  properties:
+    file:
+      type: string
+      format: data-url
+      title: CSV file
+    column:
+      type: string
+      title: Column (optional)
+      description: Only describe this column

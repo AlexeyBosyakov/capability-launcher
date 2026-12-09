@@ -1,0 +1,9 @@
+name: Hello world
+entrypoint: main.py
+inputs:
+  type: object
+  required: [name]
+  properties:
+    name:
+      type: string
+      title: Name

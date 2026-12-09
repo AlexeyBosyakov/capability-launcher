@@ -1,0 +1,22 @@
+name: Legacy Chart
+description: Plot a function with an old numpy/matplotlib stack on Python 3.12.
+entrypoint: main.py
+inputs:
+  type: object
+  required: [function]
+  properties:
+    function:
+      type: string
+      title: Function
+      enum: [sin, cos, tanh, sinc]
+      default: sin
+    points:
+      type: integer
+      title: Points
+      minimum: 10
+      maximum: 5000
+      default: 500
+    title:
+      type: string
+      title: Chart title
+      default: Legacy chart

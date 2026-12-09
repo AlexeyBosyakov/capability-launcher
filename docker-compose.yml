@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_DB_USER:-launcher}
+      POSTGRES_PASSWORD: ${POSTGRES_DB_PASSWORD:-launcher}
+      POSTGRES_DB: ${POSTGRES_DB_NAME:-launcher}
+    ports:
+      - "${POSTGRES_DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    build: ./capability-launcher-backend
+    command: ["alembic", "upgrade", "head"]
+    environment: &backend-db-env
+      POSTGRES_DB_HOST: postgres
+      POSTGRES_DB_PORT: 5432
+      POSTGRES_DB_USER: ${POSTGRES_DB_USER:-launcher}
+      POSTGRES_DB_PASSWORD: ${POSTGRES_DB_PASSWORD:-launcher}
+      POSTGRES_DB_NAME: ${POSTGRES_DB_NAME:-launcher}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./capability-launcher-backend
+    environment:
+      <<: *backend-db-env
+      DATA_DIR: /srv/data
+      UV_CACHE_DIR: /srv/data/uv-cache
+      UV_PYTHON_INSTALL_DIR: /srv/data/uv-python
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - launcher-data:/srv/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  seed:
+    build: ./capability-launcher-backend
+    command: ["python", "-m", "bootstrap.seed_examples", "/srv/examples", "--api-url", "http://api:8000"]
+    volumes:
+      - ./examples:/srv/examples:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: ./capacity-launcher-frontend
+      args:
+        # The browser calls the API directly, so this is the API's address as seen from the host.
+        VITE_API_URL: http://localhost:${API_PORT:-8000}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  postgres-data:
+  launcher-data:

@@ -1,0 +1,17 @@
+name: Text Tools
+description: Transform text and count words, characters and lines.
+entrypoint: main.py
+inputs:
+  type: object
+  required: [operation, text]
+  properties:
+    operation:
+      type: string
+      title: Operation
+      enum: [upper, lower, title, reverse, word_count]
+      default: upper
+    text:
+      type: string
+      title: Text
+      format: textarea
+      minLength: 1

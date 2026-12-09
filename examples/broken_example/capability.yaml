@@ -1,0 +1,10 @@
+name: Broken Example
+description: Always crashes, to show that a failing capability doesn't affect the others.
+entrypoint: main.py
+inputs:
+  type: object
+  properties:
+    divisor:
+      type: integer
+      title: Divisor
+      default: 0
